@@ -21,6 +21,7 @@ backend/dist/
 
 .env
 .env.*
+!.env.example
 **/Secrets*.swift
 
 ios/SupplementWatch/Resources/logo-export/
