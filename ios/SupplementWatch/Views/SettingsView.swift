@@ -7,6 +7,8 @@ struct SettingsView: View {
     @State private var showPaywall = false
     @State private var proSyncMessage: String?
     @State private var showLegal = false
+    @State private var showDeleteAllConfirm = false
+    @State private var deleteAllError: String?
 
     var body: some View {
         NavigationStack {
@@ -82,8 +84,18 @@ struct SettingsView: View {
                 }
                 #endif
 
+                Section("Your data") {
+                    Button("Delete all supplements and cached FDA results", role: .destructive) {
+                        showDeleteAllConfirm = true
+                    }
+                    if let deleteAllError {
+                        Text(deleteAllError).font(Theme.caption).foregroundStyle(.red)
+                    }
+                }
+
                 Section("Legal & region") {
                     Button("FDA data & disclaimers") { showLegal = true }
+                    Link("Privacy Policy", destination: AppLegalConfig.privacyPolicyURL)
                     Link("FDA recalls & alerts", destination: URL(string: "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts")!)
                     Link("openFDA", destination: URL(string: "https://open.fda.gov/")!)
                     LabeledContent("Region", value: "United States (EN)")
@@ -95,6 +107,23 @@ struct SettingsView: View {
             }
             .task {
                 await appModel.pushService.refreshAuthorizationStatus()
+            }
+            .confirmationDialog(
+                "Delete all data?",
+                isPresented: $showDeleteAllConfirm,
+                titleVisibility: .visible
+            ) {
+                Button("Delete everything", role: .destructive) {
+                    do {
+                        try appModel.deleteAllLocalData()
+                        deleteAllError = nil
+                    } catch {
+                        deleteAllError = error.localizedDescription
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Removes your shelf, match cache, and check history from this device. This cannot be undone.")
             }
             .sheet(isPresented: $showLegal) {
                 NavigationStack {

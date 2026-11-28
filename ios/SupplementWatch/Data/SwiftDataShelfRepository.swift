@@ -37,6 +37,14 @@ final class SwiftDataShelfRepository {
         context.delete(record)
         try context.save()
     }
+
+    func deleteAll() throws {
+        let records = try context.fetch(FetchDescriptor<SupplementRecord>())
+        for record in records {
+            context.delete(record)
+        }
+        try context.save()
+    }
 }
 
 enum ShelfMigration {

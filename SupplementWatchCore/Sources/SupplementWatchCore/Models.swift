@@ -137,11 +137,14 @@ public struct MatchResult: Identifiable, Equatable, Sendable {
 
 public enum ShelfError: Error, Equatable, LocalizedError {
     case freeTierCapReached(limit: Int)
+    case invalidInput
 
     public var errorDescription: String? {
         switch self {
         case .freeTierCapReached(let limit):
             return "Free tier is limited to \(limit) supplements. Upgrade to Pro for unlimited shelf space."
+        case .invalidInput:
+            return "Enter a brand or product name (200 characters max each)."
         }
     }
 }

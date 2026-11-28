@@ -22,6 +22,9 @@ final class BarcodeScannerViewController: UIViewController, AVCaptureMetadataOut
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
+        view.isAccessibilityElement = true
+        view.accessibilityLabel = "Barcode scanner"
+        view.accessibilityHint = "Point the camera at a product barcode. A beep indicates a successful scan."
         configureMessageLabel()
         configureCapture()
     }

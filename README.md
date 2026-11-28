@@ -4,6 +4,8 @@ iOS app (US-only) that lets people save vitamins and supplements on a **shelf**,
 
 **Not medical advice.** Supplement Watch does not guarantee safety or completeness of FDA data.
 
+**Privacy policy:** [PRIVACY.md](PRIVACY.md) (also linked in-app and on the paywall). Update `AppLegalConfig.privacyPolicyURL` if you host the policy on a custom domain.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -105,7 +107,9 @@ npm test
 npx wrangler dev
 ```
 
-Configure `DEVICE_TOKENS` KV in `wrangler.toml`, deploy, then in the app (**Settings → Push & Worker**) paste the Worker origin (e.g. `https://supplementwatch-worker.<account>.workers.dev`) and tap **Enable notifications & sync shelf**.
+Configure `DEVICE_TOKENS` KV in `wrangler.toml`, deploy, then set **Release** build keys in Xcode (`WorkerBaseURL`, optional `WorkerRegistrationSecret` matching `wrangler secret put REGISTRATION_SECRET`). Debug builds can override the URL under **Settings → Developer**.
+
+Worker `/v1/register` and `/v1/check` enforce JSON size limits, payload validation, per-IP rate limits (KV), security headers, and optional Bearer registration auth.
 
 Matcher defaults are stricter (medium ≥ 0.38, high ≥ 0.62) and require a brand hit, product hit, or ≥35% token overlap before surfacing a match.
 

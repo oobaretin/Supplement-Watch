@@ -2,6 +2,7 @@ import SwiftUI
 
 struct OnboardingView: View {
     @EnvironmentObject private var appModel: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var path = NavigationPath()
     @State private var revealedStep = 0
     @State private var showLegalSheet = false
@@ -28,7 +29,7 @@ struct OnboardingView: View {
                             .opacity(revealedStep >= index ? 1 : 0.2)
                             .offset(y: revealedStep >= index ? 0 : 8)
                             .animation(
-                                Motion.adaptive(Motion.springSoft.delay(Double(index) * Motion.staggerStep), reduceMotion: false),
+                                Motion.adaptive(Motion.springSoft.delay(Double(index) * Motion.staggerStep), reduceMotion: reduceMotion),
                                 value: revealedStep
                             )
                     }
@@ -81,6 +82,10 @@ struct OnboardingView: View {
     }
 
     private func revealSteps() async {
+        guard !reduceMotion else {
+            revealedStep = steps.count
+            return
+        }
         for index in 0..<steps.count {
             try? await Task.sleep(nanoseconds: UInt64(Motion.staggerStep * 1_000_000_000))
             revealedStep = index

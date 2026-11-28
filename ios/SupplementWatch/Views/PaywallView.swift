@@ -66,6 +66,8 @@ struct PaywallView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
 
+                    SubscriptionDisclosureView(products: subscriptions.products)
+
                     DisclaimerFooter()
 
                     if let error = subscriptions.lastError {

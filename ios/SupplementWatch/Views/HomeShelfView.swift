@@ -41,6 +41,9 @@ struct HomeShelfView: View {
         .onChange(of: viewModel?.navigationPath.count) { _, _ in
             Task { await viewModel?.reload() }
         }
+        .onChange(of: appModel.dataRevision) { _, _ in
+            Task { await viewModel?.reload() }
+        }
     }
 
     @ViewBuilder
@@ -180,6 +183,11 @@ struct HomeShelfView: View {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .font(Theme.caption)
                         .foregroundStyle(.red)
+                    if viewModel.lastCheckedAt != nil, !viewModel.matches.isEmpty {
+                        Text("Showing results from your last successful check.")
+                            .font(Theme.captionSecondary)
+                            .foregroundStyle(.secondary)
+                    }
                     Button("Try again") {
                         Task {
                             await viewModel.checkFDA()
@@ -241,8 +249,8 @@ struct HomeShelfView: View {
                 NavigationLink(value: HomeRoute.supplement(item.id)) {
                     ShelfItemRow(item: item, matchCount: viewModel.matchCount(for: item))
                         .zoomSource(id: zoomSupplementID(item.id), namespace: detailZoom)
-                        .accessibilityLabel(A11y.shelfItemLabel(item, matchCount: viewModel.matchCount(for: item)))
                 }
+                .accessibilityLabel(A11y.shelfItemLabel(item, matchCount: viewModel.matchCount(for: item)))
             }
             .onDelete { offsets in
                 Task { await viewModel.delete(at: offsets) }
@@ -279,7 +287,6 @@ private struct ShelfItemRow: View {
             }
         }
         .frame(minHeight: Theme.minTouchTarget)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(item.displayTitle), \(matchCount) possible matches")
+        .accessibilityElement(children: .ignore)
     }
 }

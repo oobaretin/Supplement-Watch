@@ -9,6 +9,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var isCheckingFDA = false
     @Published var lastCheckError: String?
     @Published var lastCheckedAt: Date?
+    @Published private(set) var dataRevision = UUID()
 
     let shelfRepository: SwiftDataShelfRepository
     let subscriptionService: SubscriptionService
@@ -54,7 +55,11 @@ final class AppModel: ObservableObject {
     }
 
     func addSupplement(brand: String, productName: String, barcode: String?, runFDACheck: Bool = true) async throws {
-        let item = SupplementItem(brand: brand, productName: productName, barcode: barcode)
+        guard let normalized = InputValidation.normalizedShelfFields(brand: brand, productName: productName) else {
+            throw ShelfError.invalidInput
+        }
+        let safeBarcode = InputValidation.normalizedBarcode(barcode)
+        let item = SupplementItem(brand: normalized.brand, productName: normalized.productName, barcode: safeBarcode)
         let isPro = subscriptionService.isPro
         try shelfRepository.add(item, isPro: isPro)
         if runFDACheck {
@@ -112,5 +117,23 @@ final class AppModel: ObservableObject {
 
     func lookupBarcode(_ code: String) async -> OpenFoodFactsProduct? {
         try? await openFoodFacts.fetchProduct(barcode: code)
+    }
+
+  /// Removes shelf items, FDA cache, and check history from this device.
+    func deleteAllLocalData() throws {
+        try shelfRepository.deleteAll()
+
+        let cached = try modelContext.fetch(FetchDescriptor<CachedMatch>())
+        cached.forEach { modelContext.delete($0) }
+        let runs = try modelContext.fetch(FetchDescriptor<FDACheckRun>())
+        runs.forEach { modelContext.delete($0) }
+        try modelContext.save()
+
+        matches = []
+        lastCheckedAt = nil
+        lastCheckError = nil
+
+        pushService.clearStoredTokenForPrivacyReset()
+        dataRevision = UUID()
     }
 }

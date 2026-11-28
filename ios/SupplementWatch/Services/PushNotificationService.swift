@@ -43,4 +43,9 @@ final class PushNotificationService: ObservableObject {
     func handleRegistrationFailure(_ error: Error) {
         lastError = error.localizedDescription
     }
+
+    func clearStoredTokenForPrivacyReset() {
+        deviceTokenHex = nil
+        UserDefaults.standard.removeObject(forKey: tokenDefaultsKey)
+    }
 }

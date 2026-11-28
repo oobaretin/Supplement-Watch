@@ -75,7 +75,14 @@ public struct OpenFDAClient: Sendable {
             throw OpenFDAError.invalidURL
         }
 
-        let (data, response) = try await session.data(from: url)
+        let (data, response): (Data, URLResponse)
+        do {
+            (data, response) = try await session.data(from: url)
+        } catch let error as URLError
+            where error.code == .notConnectedToInternet || error.code == .networkConnectionLost
+        {
+            throw OpenFDAError.offline
+        }
         guard let http = response as? HTTPURLResponse else {
             throw OpenFDAError.invalidResponse
         }
@@ -99,6 +106,7 @@ public struct OpenFDAClient: Sendable {
 public enum OpenFDAError: Error, LocalizedError {
     case invalidURL
     case invalidResponse
+    case offline
     case httpStatus(Int, body: String?)
 
     public var errorDescription: String? {
@@ -107,6 +115,8 @@ public enum OpenFDAError: Error, LocalizedError {
             return "Could not build openFDA request URL."
         case .invalidResponse:
             return "Invalid response from openFDA."
+        case .offline:
+            return "You're offline. Connect to refresh FDA data. Your last saved results stay on this device."
         case .httpStatus(let code, let body):
             if let body, !body.isEmpty {
                 return "openFDA returned HTTP \(code): \(body.prefix(200))"

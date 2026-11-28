@@ -30,6 +30,9 @@ def main() -> None:
     storekit = resources_dir / "StoreKit.storekit"
     if storekit.is_file():
         resource_files.append(str(storekit.relative_to(IOS_ROOT)).replace("\\", "/"))
+    privacy_manifest = resources_dir / "PrivacyInfo.xcprivacy"
+    if privacy_manifest.is_file():
+        resource_files.append(str(privacy_manifest.relative_to(IOS_ROOT)).replace("\\", "/"))
 
     ids = {k: uid() for k in [
         "project", "target", "product", "sources", "frameworks", "resources",
@@ -84,6 +87,11 @@ def main() -> None:
         elif f.endswith(".storekit"):
             o.append(
                 f'\t\t{fr} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = text; '
+                f'path = "{f}"; sourceTree = SOURCE_ROOT; }};'
+            )
+        elif f.endswith(".xcprivacy"):
+            o.append(
+                f'\t\t{fr} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = text.plist; '
                 f'path = "{f}"; sourceTree = SOURCE_ROOT; }};'
             )
         else:
@@ -233,6 +241,8 @@ def main() -> None:
             o.append(
                 '\t\t\t\tINFOPLIST_KEY_NSCameraUsageDescription = "Scan supplement barcodes when you choose to add a product by barcode.";'
             )
+            o.append('\t\t\t\tINFOPLIST_KEY_WorkerBaseURL = "";')
+            o.append('\t\t\t\tINFOPLIST_KEY_WorkerRegistrationSecret = "";')
             o.append('\t\t\t\tINFOPLIST_KEY_UIBackgroundModes = "fetch remote-notification";')
             o.append(
                 '\t\t\t\tINFOPLIST_KEY_BGTaskSchedulerPermittedIdentifiers = "com.supplementwatch.app.fda-refresh";'

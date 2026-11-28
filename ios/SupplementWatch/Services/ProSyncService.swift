@@ -68,9 +68,16 @@ final class ProSyncService {
     }
 
     private var workerBaseURL: URL? {
-        let trimmed = workerBaseURLString.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = resolvedWorkerBaseURLString
         guard let url = URL(string: trimmed), let host = url.host, !host.isEmpty else { return nil }
+        guard host != "localhost", host != "127.0.0.1" else { return nil }
         return url
+    }
+
+    private var resolvedWorkerBaseURLString: String {
+        let override = workerBaseURLString.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !override.isEmpty { return override }
+        return WorkerConfig.baseURLString
     }
 
     private func shouldRunAutomaticCheck(lastChecked: Date?) -> Bool {

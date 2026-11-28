@@ -13,6 +13,9 @@ struct WorkerRegistrationClient {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let secret = WorkerConfig.registrationSecret, !secret.isEmpty {
+            request.setValue("Bearer \(secret)", forHTTPHeaderField: "Authorization")
+        }
 
         let payload = RegisterPayload(
             deviceToken: deviceToken,
